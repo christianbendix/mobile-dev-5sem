@@ -3,7 +3,7 @@ import * as Location from 'expo-location';
 
 import App from '../App';
 import { ApiError, sortByDistance } from '../src/api';
-import { backendAddresses, toAddressSuggestion } from '../src/api/backend/addresses';
+import { addressLabel, backendAddresses } from '../src/api/backend/addresses';
 import { fixtureCars } from '../src/api/fixtures';
 import { FIXTURE_CARS } from '../src/api/fixtures/data';
 import { resolveOrigin } from '../src/utils/deviceLocation';
@@ -20,6 +20,8 @@ jest.mock('expo-location', () => ({
   hasServicesEnabledAsync: jest.fn(),
   getLastKnownPositionAsync: jest.fn(),
   getCurrentPositionAsync: jest.fn(),
+  geocodeAsync: jest.fn(),
+  reverseGeocodeAsync: jest.fn(),
 }));
 
 const mockSuggest = jest.fn();
@@ -142,60 +144,53 @@ describe('resolveOrigin', () => {
   });
 });
 
-describe('address suggestions (DAWA)', () => {
-  const street = { type: 'vejnavn', tekst: 'Vestergade ', forslagstekst: 'Vestergade', data: {} };
-  const address = {
-    type: 'adgangsadresse',
-    tekst: 'Vestergade 1, , 5000 Odense C',
-    forslagstekst: 'Vestergade 1, 5000 Odense C',
-    data: { id: 'a1', x: ODENSE.lon, y: ODENSE.lat },
-  };
+describe('address suggestions', () => {
+  const vestergade = {
+    street: 'Vestergade',
+    streetNumber: '12',
+    postalCode: '5000',
+    city: 'Odense',
+    isoCountryCode: 'DK',
+  } as Location.LocationGeocodedAddress;
 
-  it('maps streets to "keep typing" and addresses to coordinates (x is lon, y is lat)', () => {
-    expect(toAddressSuggestion(street)).toEqual({
-      kind: 'street',
-      label: 'Vestergade',
-      completion: 'Vestergade ',
-    });
-    expect(toAddressSuggestion(address)).toEqual({
-      kind: 'address',
-      id: 'a1',
-      label: 'Vestergade 1, 5000 Odense C',
-      coordinates: ODENSE,
-    });
-    expect(toAddressSuggestion({ ...address, data: { id: 'a2' } })).toBeNull();
+  it('labels the street the user typed, with their house number', () => {
+    // the geocoder can land on the neighbour (12)
+    expect(addressLabel('vestergade 10 5000 odense', vestergade)).toBe(
+      'Vestergade 10, 5000 Odense',
+    );
+    expect(addressLabel('vestergade', vestergade)).toBe('Vestergade, 5000 Odense');
+    expect(addressLabel('rugaardsvej 4b', { ...vestergade, street: 'Rugårdsvej' })).toBe(
+      'Rugårdsvej 4B, 5000 Odense',
+    );
   });
 
-  describe('suggest', () => {
-    const realFetch = global.fetch;
-    afterEach(() => {
-      global.fetch = realFetch;
-    });
+  it('rejects a street the user did not type, and other countries', () => {
+    expect(addressLabel('odense', vestergade)).toBeNull();
+    expect(addressLabel('vestergade', { ...vestergade, isoCountryCode: 'NO' })).toBeNull();
+  });
 
-    it('asks for access addresses matching the text', async () => {
-      const fetchMock = jest.fn().mockResolvedValue({
-        ok: true,
-        json: async () => [street, address],
-      });
-      global.fetch = fetchMock;
+  it('suggests what the phone finds', async () => {
+    location.geocodeAsync.mockResolvedValue([{ latitude: ODENSE.lat, longitude: ODENSE.lon }]);
+    location.reverseGeocodeAsync.mockResolvedValue([vestergade]);
 
-      const suggestions = await backendAddresses.suggest(' vestergade 1 ');
+    const suggestions = await backendAddresses.suggest(' vestergade 10 ');
 
-      expect(suggestions.map((s) => s.kind)).toEqual(['street', 'address']);
-      const url = new URL(fetchMock.mock.calls[0][0]);
-      expect(url.searchParams.get('q')).toBe('vestergade 1');
-      expect(url.searchParams.get('type')).toBe('adgangsadresse');
-    });
+    expect(location.geocodeAsync).toHaveBeenCalledWith('vestergade 10, Danmark');
+    expect(suggestions).toEqual([
+      expect.objectContaining({ label: 'Vestergade 10, 5000 Odense', coordinates: ODENSE }),
+    ]);
+  });
 
-    it('does not ask for empty text, and reports a failing service', async () => {
-      const fetchMock = jest.fn().mockResolvedValue({ ok: false, status: 503 });
-      global.fetch = fetchMock;
+  it('does not look up empty text, and says why a lookup failed', async () => {
+    location.geocodeAsync.mockClear();
+    await expect(backendAddresses.suggest('  ')).resolves.toEqual([]);
+    expect(location.geocodeAsync).not.toHaveBeenCalled();
 
-      await expect(backendAddresses.suggest('  ')).resolves.toEqual([]);
-      expect(fetchMock).not.toHaveBeenCalled();
+    location.geocodeAsync.mockRejectedValue(new Error('grpc failed'));
+    await expect(backendAddresses.suggest('vestergade')).rejects.toThrow(ApiError);
 
-      await expect(backendAddresses.suggest('vesterg')).rejects.toThrow(ApiError);
-    });
+    location.requestForegroundPermissionsAsync.mockResolvedValue({ granted: false } as never);
+    await expect(backendAddresses.suggest('vestergade')).rejects.toThrow('Allow location access');
   });
 });
 
@@ -250,29 +245,14 @@ describe('search from home', () => {
     expect(screen.getByText('0.0 km away')).toBeTruthy();
   });
 
-  it('autocompletes an address, street first, then searches nearest to it', async () => {
-    mockSuggest.mockImplementation(async (text: string) =>
-      text.includes('1')
-        ? [
-            {
-              kind: 'address',
-              id: 'a1',
-              label: 'Boulevarden 1, 9000 Aalborg',
-              coordinates: AALBORG,
-            },
-          ]
-        : [{ kind: 'street', label: 'Boulevarden', completion: 'Boulevarden ' }],
-    );
+  it('autocompletes an address, then searches nearest to it', async () => {
+    mockSuggest.mockResolvedValue([
+      { id: 'a1', label: 'Boulevarden 1, 9000 Aalborg', coordinates: AALBORG },
+    ]);
     await openHomeAsGuest();
 
     await fireEvent.press(screen.getByText('Where do you want to pick up?'));
     const input = screen.getByPlaceholderText('Address, city, station or airport');
-    await fireEvent.changeText(input, 'boulev');
-
-    // picking the street fills it in, so the house number can be typed
-    await fireEvent.press(await screen.findByText('Boulevarden …'));
-    expect(input.props.value).toBe('Boulevarden ');
-
     await fireEvent.changeText(input, 'Boulevarden 1');
     await fireEvent.press(await screen.findByText('Boulevarden 1, 9000 Aalborg'));
     expect(screen.getByText('Boulevarden 1, 9000 Aalborg')).toBeTruthy(); // now in the field

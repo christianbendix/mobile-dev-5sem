@@ -1,56 +1,60 @@
-import { ADDRESS_AUTOCOMPLETE_URL } from '../config';
+import * as Location from 'expo-location';
+
 import type { AddressesApi, AddressSuggestion } from '../contract';
 import { ApiError, toApiError } from '../errors';
 
-const MAX_SUGGESTIONS = 8;
+/** Danish spelling variants made equal, fx "Rugårdsvej" and "rugaardsvej". */
+const normalise = (text: string) =>
+  text.toLowerCase().replace(/å/g, 'aa').replace(/ø/g, 'oe').replace(/æ/g, 'ae');
 
-/** The parts of a DAWA /autocomplete result the app reads. */
-export type DawaSuggestion = {
-  type: 'vejnavn' | 'adgangsadresse' | 'adresse' | string;
-  /** what to put in the field when the suggestion is picked */
-  tekst: string;
-  /** what to show in the list */
-  forslagstekst: string;
-  data: { id?: string; x?: number; y?: number };
-};
-
-/** Streets become "keep typing" suggestions; addresses carry coordinates (x = lon, y = lat). */
-export function toAddressSuggestion(result: DawaSuggestion): AddressSuggestion | null {
-  if (result.type === 'vejnavn') {
-    return { kind: 'street', label: result.forslagstekst, completion: result.tekst };
-  }
-  const { id, x, y } = result.data;
-  if (!id || x === undefined || y === undefined) return null;
-  return {
-    kind: 'address',
-    id,
-    label: result.forslagstekst,
-    coordinates: { lat: y, lon: x },
-  };
+/**
+ * Fx "Vestergade 10, 5000 Odense". Null unless it is the Danish street the user
+ * typed: the geocoder always answers something, even to a town or to nonsense.
+ */
+export function addressLabel(
+  query: string,
+  { street, isoCountryCode, postalCode, city }: Location.LocationGeocodedAddress,
+): string | null {
+  if (isoCountryCode !== 'DK' || !street) return null;
+  if (!normalise(query).includes(normalise(street))) return null;
+  // the position can land on the neighbour, so keep the number the user typed
+  // (up to three digits: four is a postal code)
+  const number = query.match(/\b\d{1,3}[a-z]?\b/i)?.[0].toUpperCase();
+  const town = [postalCode, city].filter(Boolean).join(' ');
+  return [[street, number].filter(Boolean).join(' '), town].filter(Boolean).join(', ');
 }
 
+/**
+ * Looks the address up with the phone's own geocoder: no key and no server of
+ * ours. It gives the best match only, so there is at most one suggestion.
+ */
 export const backendAddresses: AddressesApi = {
-  async suggest(text) {
+  async suggest(text): Promise<AddressSuggestion[]> {
     const query = text.trim();
     if (!query) return [];
 
-    // type=adgangsadresse: street + house number, which is precise enough to
-    // find the nearest car and skips floor/door suggestions
-    const params = new URLSearchParams({
-      q: query,
-      type: 'adgangsadresse',
-      per_side: String(MAX_SUGGESTIONS),
-    });
-
     try {
-      const response = await fetch(`${ADDRESS_AUTOCOMPLETE_URL}?${params}`);
-      if (!response.ok) {
-        throw new ApiError('unknown', 'Could not look up addresses.', response.status);
+      // Android only geocodes for apps that may use the location
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) {
+        throw new ApiError('unknown', 'Allow location access to search for an address.');
       }
-      const results = (await response.json()) as DawaSuggestion[];
-      return results
-        .map(toAddressSuggestion)
-        .filter((suggestion): suggestion is AddressSuggestion => suggestion !== null);
+
+      const [match] = await Location.geocodeAsync(`${query}, Danmark`);
+      if (!match) return [];
+      const { latitude, longitude } = match;
+      // the geocoder answers with a position only, so ask what is there: the
+      // user must see which town was found before picking it
+      const [address] = await Location.reverseGeocodeAsync({ latitude, longitude });
+      const label = address ? addressLabel(query, address) : null;
+      if (!label) return [];
+      return [
+        {
+          id: `${latitude},${longitude}`,
+          label,
+          coordinates: { lat: latitude, lon: longitude },
+        },
+      ];
     } catch (cause) {
       throw toApiError(cause, 'Could not look up addresses.');
     }
