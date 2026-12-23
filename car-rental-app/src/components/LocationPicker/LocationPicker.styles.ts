@@ -46,6 +46,7 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     marginHorizontal: spacing.xs,
   },
+  addressError: { marginTop: spacing.md, marginHorizontal: spacing.xs },
   footer: { paddingTop: spacing.lg, gap: spacing.sm, paddingHorizontal: spacing.xs },
   status: typography.body,
 });

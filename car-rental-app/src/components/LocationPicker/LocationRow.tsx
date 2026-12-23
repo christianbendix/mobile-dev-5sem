@@ -1,42 +1,70 @@
 /* ___ LocationRow component __________________________
-    One row in the LocationPicker: an icon (plane for
-    airports, train for stations, pin for the rest),
-    the location name and its city. A check mark shows
-    the currently selected location.
+    One row in the LocationPicker: an icon, a title
+    and maybe a subtitle. Used for the current
+    location, addresses and rental locations, so all
+    choices look the same. A check mark shows the
+    currently selected one.
    ____________________________________________________*/
 
-import { Check, MapPin, Plane, TrainFront } from 'lucide-react-native';
+import {
+  Check,
+  LocateFixed,
+  MapPin,
+  Plane,
+  TrainFront,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
 import { colors } from '../../theme';
-import type { SelectedPlace } from '../../types/search';
 import { styles } from './LocationRow.styles';
 
+type RowIcon = 'current' | 'pin' | 'airport' | 'station';
+
 type Props = {
-  place: SelectedPlace;
+  title: string;
+  subtitle?: string;
+  icon: RowIcon;
   selected: boolean;
   onPress: () => void;
 };
 
-function PlaceIcon({ label }: { label: string }) {
-  if (label.includes('Airport')) return <Plane size={18} color={colors.primary} />;
-  if (label.includes('Station')) return <TrainFront size={18} color={colors.primary} />;
-  return <MapPin size={18} color={colors.primary} />;
+const ICONS: Record<RowIcon, LucideIcon> = {
+  current: LocateFixed,
+  pin: MapPin,
+  airport: Plane,
+  station: TrainFront,
+};
+
+/** Rental locations carry their type in the name, fx "Odense Station". */
+export function iconForPlace(label: string): RowIcon {
+  if (label.includes('Airport')) return 'airport';
+  if (label.includes('Station')) return 'station';
+  return 'pin';
 }
 
-export function LocationRow({ place, selected, onPress }: Props) {
+export function LocationRow({ title, subtitle, icon, selected, onPress }: Props) {
+  const Icon = ICONS[icon];
+
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       <View style={styles.iconBox}>
-        <PlaceIcon label={place.label} />
+        <Icon size={18} color={colors.primary} />
       </View>
       <View style={styles.textWrap}>
         <Text style={styles.title} numberOfLines={1}>
-          {place.label}
+          {title}
         </Text>
-        <Text style={styles.subtitle} numberOfLines={1}>
-          {place.subtitle}
-        </Text>
+        {subtitle ? (
+          <Text style={styles.subtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
       {selected ? <Check size={18} color={colors.primary} /> : null}
     </Pressable>

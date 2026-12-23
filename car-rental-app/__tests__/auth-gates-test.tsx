@@ -176,6 +176,11 @@ describe('booking as a guest', () => {
     await fireEvent.press(screen.getByText('Find a car – no account needed'));
     // the cheapest car is in Odense
     await fireEvent.press(await screen.findByText('Where do you want to pick up?'));
+    // the list only renders its first rows, so search for it like a user would
+    await fireEvent.changeText(
+      screen.getByPlaceholderText('Address, city, station or airport'),
+      'odense st',
+    );
     await fireEvent.press(await screen.findByText('Odense Station'));
     await fireEvent.press(screen.getByText('Search cars'));
     await fireEvent.press(await screen.findByText(FIRST_OFFER.name));

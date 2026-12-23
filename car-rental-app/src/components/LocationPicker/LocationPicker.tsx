@@ -18,7 +18,7 @@ import { colors } from '../../theme';
 import type { SearchOrigin } from '../../types/search';
 import { matchesRentalLocation, rentalLocationToPlace } from '../../utils/places';
 import { styles } from './LocationPicker.styles';
-import { LocationRow } from './LocationRow';
+import { iconForPlace, LocationRow } from './LocationRow';
 
 type Props = {
   visible: boolean;
@@ -102,20 +102,27 @@ export function LocationPicker({ visible, title, selected, onSelect, onClose }: 
             contentContainerStyle={styles.list}
             ListHeaderComponent={
               <View>
-                <Pressable onPress={() => choose({ kind: 'current' })} accessibilityRole="button">
-                  <Text>Use my current location</Text>
-                </Pressable>
-                {addresses.suggestions.length > 0 ? <Text>Addresses</Text> : null}
+                <LocationRow
+                  title="Use my current location"
+                  icon="current"
+                  selected={selected?.kind === 'current'}
+                  onPress={() => choose({ kind: 'current' })}
+                />
+                {addresses.suggestions.length > 0 ? (
+                  <Text style={styles.sectionTitle}>Addresses</Text>
+                ) : null}
                 {addresses.suggestions.map(({ id, label, coordinates }) => (
-                  <Pressable
+                  <LocationRow
                     key={id}
+                    title={label}
+                    icon="pin"
+                    selected={selected?.kind === 'address' && selected.label === label}
                     onPress={() => choose({ kind: 'address', label, coordinates })}
-                    accessibilityRole="button"
-                  >
-                    <Text>{label}</Text>
-                  </Pressable>
+                  />
                 ))}
-                {addresses.error ? <Text>{addresses.error}</Text> : null}
+                {addresses.error ? (
+                  <Text style={[styles.status, styles.addressError]}>{addresses.error}</Text>
+                ) : null}
                 {places.length > 0 ? (
                   <Text style={styles.sectionTitle}>Our rental locations</Text>
                 ) : null}
@@ -123,7 +130,9 @@ export function LocationPicker({ visible, title, selected, onSelect, onClose }: 
             }
             renderItem={({ item }) => (
               <LocationRow
-                place={item}
+                title={item.label}
+                subtitle={item.subtitle}
+                icon={iconForPlace(item.label)}
                 selected={selectedPlaceId === item.id}
                 onPress={() => choose({ kind: 'place', place: item })}
               />
