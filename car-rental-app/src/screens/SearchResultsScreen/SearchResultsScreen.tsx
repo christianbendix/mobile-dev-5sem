@@ -2,6 +2,7 @@
     The cars for a search: a summary pill of where the
     search is from, the filter chips (each opens the
     filter sheet), a sort toggle and the result cards.
+    Only cars that are free in the chosen period show.
     Results come from api.cars.search, nearest first
     when the origin could be located, and only within
     RADIUS_KM of it until "Show cars further away"
@@ -15,9 +16,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { api, distanceKm, type Car, type CarFilters } from '../../api';
+import { api, distanceKm, rentalDays, type Car, type CarFilters } from '../../api';
 import { FilterPanel, type FilterSection } from '../../components/FilterPanel/FilterPanel';
 import { OnlineStatusHeader } from '../../components/OnlineStatusHeader';
+import { useIsOnline } from '../../context/NetworkContext';
+import { useSearch } from '../../context/SearchContext';
 import { useFilterOptions } from '../../hooks/useFilterOptions';
 import type { HomeStackNavigation, HomeStackParamList } from '../../navigation/types';
 import { colors } from '../../theme';
@@ -53,6 +56,8 @@ type SheetState = { section?: FilterSection } | null;
 export function SearchResultsScreen({ navigation, route }: Props) {
   const { origin, carTypes } = route.params;
   const reference = distanceReference(origin);
+  const isOnline = useIsOnline();
+  const { pickupDate, returnDate } = useSearch().period;
 
   // The search is the located origin + driver age (fixed for this screen) plus
   // the filters last applied in the sheet. Applying replaces `selection`, which
@@ -102,6 +107,7 @@ export function SearchResultsScreen({ navigation, route }: Props) {
       .search({
         ...base,
         ...selectionToFilters(selection),
+        period: { startDate: pickupDate, endDate: returnDate },
         radiusKm: showFarther ? undefined : RADIUS_KM,
       })
       .then((results) => {
@@ -121,7 +127,7 @@ export function SearchResultsScreen({ navigation, route }: Props) {
     return () => {
       isActive = false;
     };
-  }, [base, selection, showFarther]);
+  }, [base, selection, showFarther, pickupDate, returnDate, isOnline]);
 
   function applyFilters(next: FilterSelection) {
     setIsLoading(true);
@@ -169,7 +175,8 @@ export function SearchResultsScreen({ navigation, route }: Props) {
       <View style={styles.listHeader}>
         <View style={styles.countRow}>
           <Text style={styles.count}>
-            {cars.length} {cars.length === 1 ? 'car' : 'cars'} available
+            {cars.length} {cars.length === 1 ? 'car' : 'cars'}{' '}
+            {isOnline ? 'available' : 'saved on this phone'}
           </Text>
           {cars.length > 1 ? (
             <Pressable
@@ -183,6 +190,11 @@ export function SearchResultsScreen({ navigation, route }: Props) {
             </Pressable>
           ) : null}
         </View>
+        {!isOnline ? (
+          <Text style={styles.note}>
+            You are offline. We check that the car is free when the connection is back.
+          </Text>
+        ) : null}
         {locateError ? <Text style={styles.note}>{locateError} Showing all cars.</Text> : null}
         {near && !showFarther ? (
           <Text style={styles.note}>
@@ -275,6 +287,7 @@ export function SearchResultsScreen({ navigation, route }: Props) {
         renderItem={({ item }) => (
           <CarCard
             car={item}
+            days={rentalDays(pickupDate, returnDate)}
             distance={
               near && item.coordinates
                 ? `${formatDistance(distanceKm(near, item.coordinates))} away`

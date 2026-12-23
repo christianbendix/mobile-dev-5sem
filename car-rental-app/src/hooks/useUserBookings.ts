@@ -2,16 +2,22 @@
     The logged-in user's bookings through the api
     layer (api.bookings.listForUser). Refetches each
     time the screen is focused, so a fresh booking
-    shows up. Empty, and no request, for a guest.
+    shows up. Bookings that still wait for a connection
+    come from the queue. Empty, and no request, for a
+    guest.
    ____________________________________________________*/
 
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { api, type AuthUser, type Booking } from '../api';
+import { useBookingQueue } from '../context/BookingQueueContext';
+import { useIsOnline } from '../context/NetworkContext';
 
 export function useUserBookings(user: AuthUser | null) {
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const { queued, confirmedCount } = useBookingQueue();
+  const isOnline = useIsOnline();
+  const [saved, setBookings] = useState<Booking[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -38,8 +44,16 @@ export function useUserBookings(user: AuthUser | null) {
       return () => {
         isActive = false;
       };
-    }, [user]),
+      // refetch when a queued booking is confirmed, or the connection is back
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user, confirmedCount, isOnline]),
   );
+
+  const bookings = useMemo(() => {
+    const waiting = queued.map((item) => item.booking);
+    const ids = new Set(waiting.map((booking) => booking.id));
+    return [...waiting, ...saved.filter((booking) => !ids.has(booking.id))];
+  }, [queued, saved]);
 
   return { bookings, error, isLoading };
 }

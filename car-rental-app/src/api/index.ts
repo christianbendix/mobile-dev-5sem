@@ -15,17 +15,20 @@ import { isReachable } from './client';
 import { DATA_SOURCE } from './config';
 import type { Api } from './contract';
 import { fixtureBookings, fixtureCars, fixtureLocations } from './fixtures';
+import { trackCheck } from './offline/connection';
+import { savedBookings, savedCars, savedLocations } from './offline/savedData';
 
 const useBackendData = DATA_SOURCE === 'backend';
 
 export const api: Api = {
-  isReachable,
+  isReachable: () => trackCheck(isReachable()),
   // Auth is always real; fixtures hold no users.
   auth: backendAuth,
   // Car and booking data follows DATA_SOURCE. See src/api/config.ts.
-  cars: useBackendData ? backendCars : fixtureCars,
-  locations: useBackendData ? backendLocations : fixtureLocations,
-  bookings: useBackendData ? backendBookings : fixtureBookings,
+  // savedCars etc. keep the answers on the phone, for when there is no connection.
+  cars: savedCars(useBackendData ? backendCars : fixtureCars),
+  locations: savedLocations(useBackendData ? backendLocations : fixtureLocations),
+  bookings: savedBookings(useBackendData ? backendBookings : fixtureBookings),
   // Addresses come from the Danish address register, not our backend, so
   // there is nothing to swap for fixtures.
   addresses: backendAddresses,
@@ -52,6 +55,8 @@ export type {
   Transmission,
 } from './contract';
 export { ApiError, type ApiErrorKind } from './errors';
+export { onServerReachable } from './offline/connection';
+export { newRecordId } from './recordId';
 export { estimateTotal, rentalDays } from './pricing';
 export { distanceKm, sortByDistance } from './geo';
 export { DATA_SOURCE, POCKETBASE_URL, type DataSource } from './config';

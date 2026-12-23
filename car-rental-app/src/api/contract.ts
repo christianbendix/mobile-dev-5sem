@@ -65,7 +65,8 @@ export type AddressSuggestion = {
   coordinates: Coordinates;
 };
 
-export type BookingStatus = 'active' | 'completed';
+/** `pending` and `failed` are bookings on this phone that the server has not confirmed. */
+export type BookingStatus = 'active' | 'completed' | 'pending' | 'failed';
 
 export type Booking = {
   id: string;
@@ -106,11 +107,17 @@ export type CarFilters = {
   driverAge?: number;
   /** sort results nearest-first from this point (cars without coordinates last) */
   near?: Coordinates;
+  /** only cars that are free from the first to the last day (YYYY-MM-DD, both included) */
+  period?: { startDate: string; endDate: string };
   /** with `near`, also drop cars further away than this; no cut-off when unset */
   radiusKm?: number;
 };
 
 export type NewBooking = {
+  /** made on the phone, so sending the same booking twice still gives one booking */
+  id?: string;
+  /** who it is for; refused when somebody else is logged in by the time it is sent */
+  userId?: string;
   carId: string;
   /** ISO date, YYYY-MM-DD */
   startDate: string;
@@ -138,11 +145,13 @@ export type AuthApi = {
   /**
    * The account a guest books under. bookings.user_id is required, so a guest
    * who books gets an account behind the scenes, made from name and email and
-   * remembered on this phone. Throws ApiError('invalid') when the email
+   * remembered on this phone. Offline, the account is made when the booking is sent. Throws ApiError('invalid') when the email
    * already belongs to a real account.
    */
   guest(name: string, email: string): Promise<AuthUser>;
-  /** The guest account remembered on this phone, logged in, or null. */
+  /** The session kept in secure storage, or null when there is none or it has expired. */
+  restoreSession(): Promise<AuthUser | null>;
+  /** The guest account remembered on this phone, or null. Works offline too. */
   restoreGuest(): Promise<AuthUser | null>;
   logout(): void;
   /** The session restored from the token store, if any. */
@@ -150,6 +159,8 @@ export type AuthApi = {
 };
 
 export type CarsApi = {
+  /** Every car, cheapest first; kept on the phone for offline searches. */
+  listAll(): Promise<Car[]>;
   listHighlighted(limit?: number): Promise<Car[]>;
   search(filters: CarFilters): Promise<Car[]>;
   /** Every brand, vendor, car type, transmission and the price range on offer. */
@@ -170,8 +181,13 @@ export type AddressesApi = {
 
 export type BookingsApi = {
   listForUser(userId: string): Promise<Booking[]>;
-  /** Resolves pricing itself, so callers pass only what the user chose. */
+  /**
+   * Resolves pricing itself, so callers pass only what the user chose. Throws
+   * ApiError('conflict') when the car is taken in that period.
+   */
   create(input: NewBooking): Promise<Booking>;
+  /** Removes the user's saved bookings from this phone, fx at logout. */
+  forget(userId: string): Promise<void>;
 };
 
 export type Api = {

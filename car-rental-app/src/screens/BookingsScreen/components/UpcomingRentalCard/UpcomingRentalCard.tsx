@@ -2,7 +2,9 @@
     One upcoming (or running) rental. "Directions"
     opens maps to the pickup and "View car" the car's
     details; both need the booked listing, so they are
-    left out when it is not viewable.
+    left out when it is not viewable. A booking that
+    could not be made says why, and offers to try again
+    or remove it instead.
    ____________________________________________________*/
 
 import { Car as CarIcon, Navigation } from 'lucide-react-native';
@@ -18,9 +20,13 @@ type Props = {
   /** YYYY-MM-DD, for the "in N days" pill */
   today: string;
   onViewCar: (car: Car) => void;
+  /** why a failed booking was refused */
+  error?: string;
+  onRetry: () => void;
+  onRemove: () => void;
 };
 
-export function UpcomingRentalCard({ booking, today, onViewCar }: Props) {
+export function UpcomingRentalCard({ booking, today, onViewCar, error, onRetry, onRemove }: Props) {
   const { car } = booking;
 
   return (
@@ -59,7 +65,27 @@ export function UpcomingRentalCard({ booking, today, onViewCar }: Props) {
         </View>
       </View>
 
-      {car ? (
+      {booking.status === 'failed' ? (
+        <>
+          <Text style={styles.meta}>{error}</Text>
+          <View style={styles.actions}>
+            <Pressable
+              onPress={onRetry}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
+            >
+              <Text style={styles.primaryActionText}>Try again</Text>
+            </Pressable>
+            <Pressable
+              onPress={onRemove}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]}
+            >
+              <Text style={styles.secondaryActionText}>Remove</Text>
+            </Pressable>
+          </View>
+        </>
+      ) : car ? (
         <View style={styles.actions}>
           <Pressable
             onPress={() => Linking.openURL(directionsUrl(car))}

@@ -16,6 +16,8 @@ import { styles } from './CarCard.styles';
 
 type Props = {
   car: Car;
+  /** length of the rental, for the total price */
+  days: number;
   /** fx "2.3 km away"; left out when the search has no origin */
   distance?: string;
   onPress: () => void;
@@ -30,7 +32,7 @@ function Pill({ icon, label }: { icon: ReactNode; label: string }) {
   );
 }
 
-export function CarCard({ car, distance, onPress }: Props) {
+export function CarCard({ car, days, distance, onPress }: Props) {
   const iconProps = { size: 14, color: colors.ink };
   // "Toyota · Economy", skipping whichever is missing; the make is often
   // already in the name, so only the type is shown then
@@ -54,8 +56,10 @@ export function CarCard({ car, distance, onPress }: Props) {
           </Text>
         </View>
         <View style={styles.priceWrap}>
-          <Text style={styles.price}>{car.pricePerDay} kr</Text>
-          <Text style={styles.perDay}>per day</Text>
+          <Text style={styles.price}>{car.pricePerDay * days} kr</Text>
+          <Text style={styles.perDay}>
+            {days === 1 ? 'for 1 day' : `${days} days × ${car.pricePerDay} kr`}
+          </Text>
         </View>
       </View>
 

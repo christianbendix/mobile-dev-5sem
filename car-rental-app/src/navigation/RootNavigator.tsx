@@ -1,6 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { useAuth } from '../context/AuthContext';
 import { ActualBookingScreen } from '../screens/ActualBookingScreen';
 import { BookingConfirmationScreen } from '../screens/BookingConfirmationScreen';
 import { LoginScreen } from '../screens/LoginScreen/LoginScreen';
@@ -11,11 +12,14 @@ import type { RootStackParamList } from './types';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
+  const { user, isRestoring } = useAuth();
+  // a moment at start-up, while secure storage is read
+  if (isRestoring) return null;
+
   return (
     <NavigationContainer>
-      {/* Login is the entry point on every cold start, because the auth token
-          is not restored from storage (see src/api/client.ts). */}
-      <Stack.Navigator initialRouteName="Login">
+      {/* only read once: logging in or out later is handled by the screens */}
+      <Stack.Navigator initialRouteName={user ? 'MainTabs' : 'Login'}>
         <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
         <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
         <Stack.Screen

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import App from '../App';
-import { fixtureBookings } from '../src/api/fixtures';
+import { fixtureBookings, resetFixtureBookings } from '../src/api/fixtures';
 import { FIXTURE_CARS } from '../src/api/fixtures/data';
 import { addDays, formatDay } from '../src/utils/searchInput';
 
@@ -45,6 +45,9 @@ const TEST_USER = { id: 'user-1', name: 'admin', email: 'admin@testuser.com' };
 /** the cheapest car */
 const FIRST_OFFER = [...FIXTURE_CARS].sort((a, b) => a.pricePerDay - b.pricePerDay)[0];
 
+/** the search starts out as three days */
+const PRICE_LABEL = `${FIRST_OFFER.pricePerDay * 3} kr in total, ${FIRST_OFFER.pricePerDay} kr per day`;
+
 async function logIn() {
   await fireEvent.changeText(screen.getByPlaceholderText('you@example.com'), TEST_USER.email);
   await fireEvent.changeText(screen.getByPlaceholderText('Password'), '12345678');
@@ -52,6 +55,7 @@ async function logIn() {
 }
 
 beforeEach(() => {
+  resetFixtureBookings();
   mockLogin.mockReset();
   mockLogin.mockResolvedValue(TEST_USER);
   mockGuest.mockReset();
@@ -145,7 +149,7 @@ describe('my rentals', () => {
     expect(screen.getByLabelText(`Directions to ${FIRST_OFFER.location}`)).toBeTruthy();
 
     await fireEvent.press(screen.getByText('View car'));
-    expect(await screen.findByLabelText(`${FIRST_OFFER.pricePerDay} kr per day`)).toBeTruthy();
+    expect(await screen.findByLabelText(PRICE_LABEL)).toBeTruthy();
   });
 });
 
@@ -184,7 +188,7 @@ describe('booking as a guest', () => {
     await fireEvent.press(await screen.findByText('Odense Station'));
     await fireEvent.press(screen.getByText('Search cars'));
     await fireEvent.press(await screen.findByText(FIRST_OFFER.name));
-    expect(await screen.findByLabelText(`${FIRST_OFFER.pricePerDay} kr per day`)).toBeTruthy();
+    expect(await screen.findByLabelText(PRICE_LABEL)).toBeTruthy();
     await fireEvent.press(screen.getByText('Book'));
   }
 

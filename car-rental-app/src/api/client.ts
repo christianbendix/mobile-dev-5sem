@@ -1,17 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import PocketBase, { AsyncAuthStore } from 'pocketbase';
+import PocketBase, { AsyncAuthStore, type AuthRecord } from 'pocketbase';
 
 import { POCKETBASE_URL } from './config';
+import { secureStorage } from './secureStorage';
 
-const AUTH_STORAGE_KEY = 'pb_auth';
+const SESSION_KEY = 'carbay.session';
 
-// Session-scoped auth. Saves go to AsyncStorage so the token outlives the JS
-// context being paused (backgrounding / soft close), but `initial` is
-// deliberately omitted: nothing is read back on a cold start, so a full restart
-// or an Expo reload always lands on the login screen.
+// The token is only ever written to the phone's secure storage (NFR-4). It is
+// read back at a cold start, so bookings can be shown without a connection.
 const authStore = new AsyncAuthStore({
-  save: (serialized) => AsyncStorage.setItem(AUTH_STORAGE_KEY, serialized),
-  clear: () => AsyncStorage.removeItem(AUTH_STORAGE_KEY),
+  save: (serialized) => secureStorage.set(SESSION_KEY, serialized),
+  clear: () => secureStorage.remove(SESSION_KEY),
 });
 
 /**
@@ -20,8 +19,23 @@ const authStore = new AsyncAuthStore({
  */
 export const pb = new PocketBase(POCKETBASE_URL, authStore);
 
-// drop whatever the previous run left behind, so no stale token sits at rest
-void AsyncStorage.removeItem(AUTH_STORAGE_KEY);
+// older versions of the app kept the token in plain storage: remove it
+void AsyncStorage.removeItem('pb_auth');
+
+/** Puts the saved session back in the client. False when there is none, or it has expired. */
+export async function restoreSession(): Promise<boolean> {
+  try {
+    const raw = await secureStorage.get(SESSION_KEY);
+    if (!raw) return false;
+    const { token, record } = JSON.parse(raw) as { token: string; record: AuthRecord };
+    pb.authStore.save(token, record);
+    if (pb.authStore.isValid && record) return true;
+    pb.authStore.clear();
+  } catch {
+    // unreadable: the same as no session
+  }
+  return false;
+}
 
 export async function isReachable(): Promise<boolean> {
   try {

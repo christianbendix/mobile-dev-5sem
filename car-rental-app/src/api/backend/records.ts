@@ -6,14 +6,8 @@
  * and a booking points at a listing. Nothing outside this file assumes a field
  * name.
  */
-import type {
-  Booking,
-  BookingStatus,
-  Car,
-  CarDetails,
-  Coordinates,
-  RentalLocation,
-} from '../contract';
+import type { Booking, Car, CarDetails, Coordinates, RentalLocation } from '../contract';
+import { bookingStatus } from '../bookingStatus';
 
 export const LISTING_EXPAND = 'vehicle_id,brand_id,location_id';
 export const BOOKING_EXPAND = 'listing_id.vehicle_id,listing_id.brand_id,listing_id.location_id';
@@ -181,11 +175,6 @@ export function toRentalLocation(record: LocationRecord): RentalLocation | null 
     city: record.city ?? '',
     coordinates,
   };
-}
-
-/** A booking is active until its return date has passed. */
-export function bookingStatus(endDate: string, today = new Date()): BookingStatus {
-  return endDate < today.toISOString().slice(0, 10) ? 'completed' : 'active';
 }
 
 export function toBooking(
