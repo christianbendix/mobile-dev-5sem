@@ -6,7 +6,7 @@
 
 import { StyleSheet } from 'react-native';
 import { TAB_BAR_SPACE } from '../../navigation/TabBar/TabBar.styles';
-import { colors, radius, spacing, typography } from '../../theme';
+import { colors, radius, spacing, typography, TOUCH_SIZE } from '../../theme';
 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
   emptyTitle: { fontSize: 17, fontWeight: '600', color: colors.ink },
   emptyText: { ...typography.body, color: colors.textSubtle },
   findButton: {
-    height: 40,
+    minHeight: TOUCH_SIZE,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     backgroundColor: colors.primaryTint,

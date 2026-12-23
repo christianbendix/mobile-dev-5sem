@@ -6,7 +6,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius, shadows, spacing, typography } from '../../theme';
+import { colors, radius, shadows, spacing, typography, TOUCH_SIZE } from '../../theme';
 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
@@ -57,7 +57,7 @@ export const styles = StyleSheet.create({
 
   // Log in / Create account: outlined, so the guest button stays the main one
   secondaryButton: {
-    height: 52,
+    minHeight: 52,
     marginTop: spacing.xs,
     borderRadius: radius.pill,
     borderWidth: 1.5,
@@ -68,6 +68,12 @@ export const styles = StyleSheet.create({
   secondaryPressed: { backgroundColor: colors.divider },
   secondaryText: { fontSize: 17, fontWeight: '600', color: colors.ink },
 
-  switchButton: { alignSelf: 'center', marginTop: spacing.lg, padding: spacing.sm },
+  switchButton: {
+    alignSelf: 'center',
+    minHeight: TOUCH_SIZE,
+    justifyContent: 'center',
+    marginTop: spacing.lg,
+    padding: spacing.sm,
+  },
   switchText: { fontSize: 16, fontWeight: '600', color: colors.primaryText },
 });

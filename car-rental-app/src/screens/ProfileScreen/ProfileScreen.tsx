@@ -46,7 +46,7 @@ function Row({
       <Text style={styles.rowLabel}>{label}</Text>
       <View style={styles.rowRight}>
         {value ? (
-          <Text style={styles.rowValue} numberOfLines={1}>
+          <Text style={styles.rowValue} numberOfLines={2}>
             {value}
           </Text>
         ) : null}
@@ -98,10 +98,10 @@ export function ProfileScreen() {
             <Text style={styles.avatarInitial}>{user.name.charAt(0).toUpperCase() || '?'}</Text>
           </View>
           <View style={styles.userText}>
-            <Text style={styles.userName} numberOfLines={1}>
+            <Text style={styles.userName} numberOfLines={2}>
               {user.name}
             </Text>
-            <Text style={styles.userEmail} numberOfLines={1}>
+            <Text style={styles.userEmail} numberOfLines={2}>
               {user.email}
             </Text>
           </View>

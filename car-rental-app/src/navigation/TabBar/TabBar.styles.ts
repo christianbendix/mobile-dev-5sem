@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     left: 14,
     right: 14,
-    height: 70,
+    minHeight: 70,
     flexDirection: 'row',
     gap: spacing.xs,
     padding: 6,
@@ -33,5 +33,5 @@ export const styles = StyleSheet.create({
   tabActive: { backgroundColor: colors.primary },
   tabPressed: { backgroundColor: colors.background },
   label: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
-  labelActive: { color: colors.surface },
+  labelActive: { color: colors.onPrimary },
 });

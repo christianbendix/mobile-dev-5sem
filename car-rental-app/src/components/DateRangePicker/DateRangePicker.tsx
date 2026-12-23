@@ -101,34 +101,38 @@ export function DateRangePicker({ visible, period, onConfirm, onClose }: Props) 
     const isSelected = isStart || isEnd;
 
     return (
-      <View
+      <Pressable
         key={day}
-        style={[
-          styles.dayCell,
-          isBetween && styles.inRange,
-          hasRange && isStart && styles.rangeStart,
-          hasRange && isEnd && styles.rangeEnd,
-        ]}
+        onPress={() => pressDay(day)}
+        disabled={isPast}
+        accessibilityRole="button"
+        accessibilityLabel={formatDay(day)}
+        accessibilityState={{ disabled: isPast, selected: isSelected }}
+        style={styles.dayCell}
       >
-        <Pressable
-          onPress={() => pressDay(day)}
-          disabled={isPast}
-          accessibilityRole="button"
-          accessibilityLabel={formatDay(day)}
-          accessibilityState={{ disabled: isPast, selected: isSelected }}
-          style={[styles.day, day === today && styles.dayToday, isSelected && styles.daySelected]}
+        <View
+          style={[
+            styles.dayBand,
+            isBetween && styles.inRange,
+            hasRange && isStart && styles.rangeStart,
+            hasRange && isEnd && styles.rangeEnd,
+          ]}
         >
-          <Text
-            style={[
-              styles.dayText,
-              isPast && styles.dayTextDisabled,
-              isSelected && styles.dayTextSelected,
-            ]}
+          <View
+            style={[styles.day, day === today && styles.dayToday, isSelected && styles.daySelected]}
           >
-            {Number(day.slice(8))}
-          </Text>
-        </Pressable>
-      </View>
+            <Text
+              style={[
+                styles.dayText,
+                isPast && styles.dayTextDisabled,
+                isSelected && styles.dayTextSelected,
+              ]}
+            >
+              {Number(day.slice(8))}
+            </Text>
+          </View>
+        </View>
+      </Pressable>
     );
   }
 

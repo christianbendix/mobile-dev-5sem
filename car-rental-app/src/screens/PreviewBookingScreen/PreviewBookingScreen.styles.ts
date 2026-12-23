@@ -7,7 +7,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, typography } from '../../theme';
+import { colors, radius, spacing, typography, TOUCH_SIZE } from '../../theme';
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
@@ -21,8 +21,8 @@ export const styles = StyleSheet.create({
   },
   heroTop: { paddingHorizontal: spacing.lg, flexDirection: 'row' },
   roundButton: {
-    width: 46,
-    height: 46,
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: 'center',
@@ -41,7 +41,7 @@ export const styles = StyleSheet.create({
   body: { paddingHorizontal: 20, paddingTop: spacing.xxl },
   typePill: {
     alignSelf: 'flex-start',
-    height: 26,
+    minHeight: 26,
     paddingHorizontal: 10,
     borderRadius: radius.pill,
     backgroundColor: colors.primaryTint,
@@ -50,7 +50,6 @@ export const styles = StyleSheet.create({
   typeText: { fontSize: 14, fontWeight: '600', color: colors.primaryText },
   name: {
     fontSize: 30,
-    lineHeight: 32,
     fontWeight: '700',
     letterSpacing: -0.9,
     color: colors.ink,
@@ -60,11 +59,11 @@ export const styles = StyleSheet.create({
   status: { ...typography.caption, marginTop: spacing.sm },
   error: { color: colors.primaryText, fontWeight: '600' },
 
-  // Four grey tiles in a row
-  specs: { flexDirection: 'row', gap: spacing.sm, marginTop: 20 },
+  // Four grey tiles in a row; they wrap when the text is enlarged
+  specs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: 20 },
   spec: {
-    flex: 1,
-    minWidth: 0,
+    flexGrow: 1,
+    minWidth: 70,
     backgroundColor: colors.background,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
@@ -96,7 +95,7 @@ export const styles = StyleSheet.create({
   providerNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   providerName: { fontSize: 16, fontWeight: '700', color: colors.ink, flexShrink: 1 },
   rating: {
-    height: 20,
+    minHeight: 20,
     paddingHorizontal: 6,
     borderRadius: 6,
     backgroundColor: colors.ink,
@@ -127,7 +126,7 @@ export const styles = StyleSheet.create({
   pickupName: { fontSize: 15, fontWeight: '600', color: colors.ink },
   pickupAddress: { fontSize: 15, color: colors.textSubtle, marginTop: 3 },
   directions: {
-    height: 38,
+    minHeight: TOUCH_SIZE,
     paddingHorizontal: 14,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
@@ -156,12 +155,12 @@ export const styles = StyleSheet.create({
   price: { fontSize: 22, fontWeight: '700', letterSpacing: -0.4, color: colors.ink },
   perDay: typography.caption,
   bookButton: {
-    height: 56,
+    minHeight: 56,
     paddingHorizontal: 34,
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
     justifyContent: 'center',
   },
   bookPressed: { backgroundColor: colors.primaryPressed },
-  bookText: { fontSize: 16, fontWeight: '600', color: colors.surface },
+  bookText: { fontSize: 16, fontWeight: '600', color: colors.onPrimary },
 });

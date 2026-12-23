@@ -238,10 +238,10 @@ export function SearchResultsScreen({ navigation, route }: Props) {
             accessibilityRole="button"
             accessibilityLabel="Change search"
           >
-            <Text style={styles.summaryTitle} numberOfLines={1}>
+            <Text style={styles.summaryTitle} numberOfLines={2}>
               {originLabel(origin)}
             </Text>
-            <Text style={styles.summarySubtitle} numberOfLines={1}>
+            <Text style={styles.summarySubtitle} numberOfLines={2}>
               {status}
             </Text>
           </Pressable>

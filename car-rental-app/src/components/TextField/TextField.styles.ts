@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.background,
   },
-  focused: { borderColor: colors.primary },
+  focused: { borderColor: colors.primaryText },
   textWrap: { flex: 1, minWidth: 0 },
   label: typography.caption,
   input: { ...typography.value, paddingVertical: 2, marginTop: 2 },

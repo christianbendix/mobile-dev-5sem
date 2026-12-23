@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    height: 30,
+    minHeight: 30,
     paddingHorizontal: 10,
     borderRadius: radius.pill,
     backgroundColor: colors.background,

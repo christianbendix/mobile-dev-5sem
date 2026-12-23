@@ -19,6 +19,6 @@ export const styles = StyleSheet.create({
   textWrap: { flex: 1, minWidth: 0 },
   label: typography.caption,
   value: { ...typography.value, marginTop: 2 },
-  placeholder: { color: colors.iconMuted },
+  placeholder: { color: colors.textSubtle },
   subValue: { fontSize: 15, color: colors.textMuted, marginTop: 2 },
 });

@@ -57,16 +57,16 @@ export function LocationRow({ title, subtitle, icon, selected, onPress }: Props)
         <Icon size={18} color={colors.primary} />
       </View>
       <View style={styles.textWrap}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (
-          <Text style={styles.subtitle} numberOfLines={1}>
+          <Text style={styles.subtitle} numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
       </View>
-      {selected ? <Check size={18} color={colors.primary} /> : null}
+      {selected ? <Check size={18} color={colors.primaryText} /> : null}
     </Pressable>
   );
 }

@@ -82,14 +82,19 @@ export function LocationPicker({ visible, title, selected, onSelect, onClose }: 
               value={query}
               onChangeText={setQuery}
               placeholder="Address, city, station or airport"
-              placeholderTextColor={colors.iconMuted}
+              placeholderTextColor={colors.textSubtle}
               autoFocus
               autoCorrect={false}
               returnKeyType="search"
               style={styles.input}
             />
             {query ? (
-              <Pressable onPress={() => setQuery('')} accessibilityLabel="Clear search">
+              <Pressable
+                onPress={() => setQuery('')}
+                style={styles.clearButton}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+              >
                 <X size={16} color={colors.textSubtle} />
               </Pressable>
             ) : null}

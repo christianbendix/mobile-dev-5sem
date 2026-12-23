@@ -24,7 +24,7 @@ export function InfoField({ label, value, subValue, icon, placeholder }: Props) 
       {icon}
       <View style={styles.textWrap}>
         <Text style={styles.label}>{label}</Text>
-        <Text style={[styles.value, !value && styles.placeholder]} numberOfLines={1}>
+        <Text style={[styles.value, !value && styles.placeholder]} numberOfLines={2}>
           {value || placeholder}
         </Text>
         {subValue && <Text style={styles.subValue}>{subValue}</Text>}

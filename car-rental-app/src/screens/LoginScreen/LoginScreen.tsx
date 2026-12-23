@@ -86,7 +86,7 @@ export function LoginScreen({ navigation, route }: Props) {
         >
           <View style={styles.brand}>
             <View style={styles.brandMark}>
-              <CarIcon size={18} color={colors.surface} strokeWidth={2.2} />
+              <CarIcon size={18} color={colors.onPrimary} strokeWidth={2.2} />
             </View>
             <Text style={styles.brandName}>CarBay</Text>
           </View>

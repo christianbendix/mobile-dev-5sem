@@ -5,7 +5,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius, shadows, spacing, typography } from '../../../../theme';
+import { colors, radius, shadows, spacing, typography, TOUCH_SIZE } from '../../../../theme';
 
 export const styles = StyleSheet.create({
   card: {
@@ -18,7 +18,13 @@ export const styles = StyleSheet.create({
   },
 
   // "+ Return somewhere else"
-  link: { alignSelf: 'flex-start', paddingHorizontal: spacing.lg, paddingVertical: 2 },
+  link: {
+    alignSelf: 'flex-start',
+    minHeight: TOUCH_SIZE,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    marginVertical: -spacing.xs,
+  },
   linkText: { fontSize: 16, fontWeight: '600', color: colors.primaryText },
 
   fieldError: { ...typography.caption, color: colors.primaryText, paddingHorizontal: spacing.lg },

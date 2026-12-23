@@ -13,7 +13,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { RootStackParamList } from '../navigation/types';
-import { colors, radius, shadows, spacing, typography } from '../theme';
+import { colors, radius, shadows, spacing, typography, TOUCH_SIZE } from '../theme';
 import { OnlineStatusHeader } from './OnlineStatusHeader';
 import { PrimaryButton } from './PrimaryButton/PrimaryButton';
 
@@ -75,6 +75,12 @@ const styles = StyleSheet.create({
   message: { fontSize: 17, fontWeight: '600', color: colors.ink, marginTop: spacing.lg },
   hint: { ...typography.body, lineHeight: 22, marginTop: spacing.sm },
   button: { alignSelf: 'stretch', marginTop: spacing.xl },
-  login: { alignSelf: 'center', marginTop: spacing.md, padding: spacing.sm },
+  login: {
+    alignSelf: 'center',
+    minHeight: TOUCH_SIZE,
+    justifyContent: 'center',
+    marginTop: spacing.md,
+    padding: spacing.sm,
+  },
   loginText: { fontSize: 16, fontWeight: '600', color: colors.primaryText },
 });

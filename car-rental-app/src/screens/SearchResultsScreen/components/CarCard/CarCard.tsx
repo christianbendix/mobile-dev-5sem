@@ -46,10 +46,10 @@ export function CarCard({ car, distance, onPress }: Props) {
     >
       <View style={styles.top}>
         <View style={styles.titleWrap}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={2}>
             {car.name}
           </Text>
-          <Text style={styles.subtitle} numberOfLines={1}>
+          <Text style={styles.subtitle} numberOfLines={2}>
             or similar{subtitle ? ` · ${subtitle}` : ''}
           </Text>
         </View>
@@ -84,13 +84,13 @@ export function CarCard({ car, distance, onPress }: Props) {
       <View style={styles.footer}>
         <View style={styles.vendorWrap}>
           <VendorLogo name={car.vendorName} logoUrl={car.vendorLogoUrl} />
-          <Text style={styles.vendor} numberOfLines={1}>
+          <Text style={styles.vendor} numberOfLines={2}>
             {car.vendorName}
           </Text>
         </View>
         <View style={styles.locationWrap}>
           <MapPin size={13} color={colors.textMuted} />
-          <Text style={styles.location} numberOfLines={1} testID="car-location">
+          <Text style={styles.location} numberOfLines={2} testID="car-location">
             {car.location}
           </Text>
         </View>

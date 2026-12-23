@@ -30,10 +30,10 @@ export function UpcomingRentalCard({ booking, today, onViewCar }: Props) {
           <View style={styles.status}>
             <Text style={styles.statusText}>{rentalStatusLabel(booking, today)}</Text>
           </View>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={2}>
             {booking.carName}
           </Text>
-          <Text style={styles.meta} numberOfLines={1}>
+          <Text style={styles.meta} numberOfLines={2}>
             {formatDateRange(booking.startDate, booking.endDate)} · {booking.vendorName}
           </Text>
         </View>
@@ -49,7 +49,7 @@ export function UpcomingRentalCard({ booking, today, onViewCar }: Props) {
       <View style={styles.facts}>
         <View style={styles.fact}>
           <Text style={styles.factLabel}>Reference</Text>
-          <Text style={[styles.factValue, styles.reference]} numberOfLines={1}>
+          <Text style={[styles.factValue, styles.reference]} numberOfLines={2}>
             {booking.id}
           </Text>
         </View>

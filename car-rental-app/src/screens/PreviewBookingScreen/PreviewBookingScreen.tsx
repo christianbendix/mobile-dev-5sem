@@ -135,7 +135,7 @@ export function PreviewBookingScreen({ navigation, route }: Props) {
                 <View key={label} style={styles.spec}>
                   <Icon size={18} color={colors.primary} />
                   <View>
-                    <Text style={styles.specValue} numberOfLines={1}>
+                    <Text style={styles.specValue} numberOfLines={2}>
                       {value}
                     </Text>
                     <Text style={styles.specLabel}>{label}</Text>
@@ -155,7 +155,7 @@ export function PreviewBookingScreen({ navigation, route }: Props) {
               />
               <View style={styles.providerText}>
                 <View style={styles.providerNameRow}>
-                  <Text style={styles.providerName} numberOfLines={1}>
+                  <Text style={styles.providerName} numberOfLines={2}>
                     {provider?.name ?? car.vendorName}
                   </Text>
                   {provider?.rating !== undefined ? (
@@ -177,10 +177,10 @@ export function PreviewBookingScreen({ navigation, route }: Props) {
           <Text style={styles.sectionTitle}>Pick-up &amp; return</Text>
           <View style={styles.pickup}>
             <View style={styles.pickupIcon}>
-              <MapPin size={20} color={colors.surface} />
+              <MapPin size={20} color={colors.onPrimary} />
             </View>
             <View style={styles.pickupText}>
-              <Text style={styles.pickupName} numberOfLines={1}>
+              <Text style={styles.pickupName} numberOfLines={2}>
                 {car.location}
               </Text>
               {details?.address ? (

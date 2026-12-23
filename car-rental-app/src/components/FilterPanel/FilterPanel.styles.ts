@@ -6,7 +6,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, typography } from '../../theme';
+import { colors, radius, spacing, typography, TOUCH_SIZE } from '../../theme';
 
 export const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
@@ -35,8 +35,8 @@ export const styles = StyleSheet.create({
   },
   title: { fontSize: 20, fontWeight: '700', letterSpacing: -0.4, color: colors.ink },
   closeButton: {
-    width: 38,
-    height: 38,
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
     borderRadius: radius.pill,
     backgroundColor: colors.background,
     alignItems: 'center',
@@ -70,8 +70,13 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioOn: { borderColor: colors.primary },
-  radioDot: { width: 12, height: 12, borderRadius: radius.pill, backgroundColor: colors.primary },
+  radioOn: { borderColor: colors.primaryText },
+  radioDot: {
+    width: 12,
+    height: 12,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primaryText,
+  },
 
   priceRow: { flexDirection: 'row', gap: spacing.sm },
   priceCell: { flex: 1 },
@@ -86,7 +91,7 @@ export const styles = StyleSheet.create({
     borderTopColor: colors.divider,
   },
   resetButton: {
-    height: 54,
+    minHeight: 54,
     paddingHorizontal: spacing.xxl,
     borderRadius: radius.pill,
     borderWidth: 1.5,
@@ -97,12 +102,12 @@ export const styles = StyleSheet.create({
   resetText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   applyButton: {
     flex: 1,
-    height: 54,
+    minHeight: 54,
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  applyText: { fontSize: 15, fontWeight: '600', color: colors.surface },
+  applyText: { fontSize: 15, fontWeight: '600', color: colors.onPrimary },
   pressed: { opacity: 0.8 },
 });

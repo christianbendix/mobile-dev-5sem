@@ -5,7 +5,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, spacing } from '../../../../theme';
+import { colors, spacing, TOUCH_SIZE } from '../../../../theme';
 
 export const styles = StyleSheet.create({
   row: {
@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: 14,
+    paddingVertical: spacing.sm,
   },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   text: { flex: 1, minWidth: 0 },
@@ -21,5 +21,6 @@ export const styles = StyleSheet.create({
   meta: { fontSize: 15, color: colors.textSubtle, marginTop: 2 },
   right: { alignItems: 'flex-end' },
   total: { fontSize: 16, fontWeight: '600', color: colors.ink },
-  again: { fontSize: 14, fontWeight: '600', color: colors.primaryText, marginTop: 2 },
+  againButton: { minHeight: TOUCH_SIZE, minWidth: TOUCH_SIZE, justifyContent: 'center' },
+  again: { fontSize: 14, fontWeight: '600', color: colors.primaryText },
 });

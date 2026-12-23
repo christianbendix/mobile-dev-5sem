@@ -8,7 +8,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius, shadows, spacing, typography } from '../../theme';
+import { colors, radius, shadows, spacing, typography, TOUCH_SIZE } from '../../theme';
 
 const DAY_SIZE = 40;
 
@@ -32,8 +32,8 @@ export const styles = StyleSheet.create({
   },
   title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.5, color: colors.ink },
   closeButton: {
-    width: 40,
-    height: 40,
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: 'center',
@@ -58,10 +58,10 @@ export const styles = StyleSheet.create({
     borderColor: colors.surface,
   },
   // what the next tap will set: a calendar date, or the time being edited
-  summaryCellActive: { borderColor: colors.primary },
+  summaryCellActive: { borderColor: colors.primaryText },
   summaryLabel: typography.caption,
   summaryValue: { ...typography.value, marginTop: 2 },
-  summaryPlaceholder: { color: colors.iconMuted },
+  summaryPlaceholder: { color: colors.textSubtle },
 
   weekdayRow: {
     flexDirection: 'row',
@@ -81,8 +81,9 @@ export const styles = StyleSheet.create({
   monthTitle: { ...typography.itemTitle, marginBottom: spacing.sm, marginLeft: spacing.xs },
   week: { flexDirection: 'row' },
 
-  // Each cell spans its column; the band behind it draws the range
-  dayCell: { flex: 1, height: DAY_SIZE, alignItems: 'center', justifyContent: 'center' },
+  // The whole cell is the button; the band inside it draws the range
+  dayCell: { flex: 1, height: TOUCH_SIZE, justifyContent: 'center' },
+  dayBand: { alignItems: 'center' },
   inRange: { backgroundColor: colors.primarySoft },
   rangeStart: {
     backgroundColor: colors.primarySoft,
@@ -104,7 +105,7 @@ export const styles = StyleSheet.create({
   dayToday: { borderWidth: 1.5, borderColor: colors.border },
   daySelected: { backgroundColor: colors.primary },
   dayText: { fontSize: 15, fontWeight: '500', color: colors.ink },
-  dayTextSelected: { color: colors.surface, fontWeight: '700' },
+  dayTextSelected: { color: colors.onPrimary, fontWeight: '700' },
   dayTextDisabled: { color: colors.iconMuted, fontWeight: '400' },
 
   // Time slots: four per row, same round look as the days
@@ -117,7 +118,7 @@ export const styles = StyleSheet.create({
   slotGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   slotCell: { width: '25%', padding: spacing.xs },
   slot: {
-    height: 44,
+    minHeight: TOUCH_SIZE,
     borderRadius: radius.sm,
     backgroundColor: colors.background,
     alignItems: 'center',

@@ -4,11 +4,13 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius } from '../../theme';
+import { colors, radius, spacing } from '../../theme';
 
 export const styles = StyleSheet.create({
   button: {
-    height: 58,
+    minHeight: 58,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
     borderRadius: radius.lg,
     backgroundColor: colors.primary,
     flexDirection: 'row',
@@ -17,5 +19,11 @@ export const styles = StyleSheet.create({
     gap: 10,
   },
   pressed: { backgroundColor: colors.primaryPressed },
-  text: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  text: {
+    color: colors.onPrimary,
+    fontSize: 16,
+    fontWeight: '600',
+    flexShrink: 1,
+    textAlign: 'center',
+  },
 });
