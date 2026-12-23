@@ -75,7 +75,7 @@ function OptionRow({
     >
       {kind === 'checkbox' ? (
         <View style={[styles.checkbox, checked && styles.checkboxOn]}>
-          {checked ? <Check size={14} color={colors.surface} strokeWidth={3} /> : null}
+          {checked ? <Check size={14} color={colors.onPrimary} strokeWidth={3} /> : null}
         </View>
       ) : (
         <View style={[styles.radio, checked && styles.radioOn]}>

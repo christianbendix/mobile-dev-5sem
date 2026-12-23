@@ -25,11 +25,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { api, estimateTotal, rentalDays } from '../api';
+import { estimateTotal, rentalDays, type AuthUser } from '../api';
 import { OnlineStatusHeader } from '../components/OnlineStatusHeader';
 import { PrimaryButton } from '../components/PrimaryButton/PrimaryButton';
 import { TextField } from '../components/TextField/TextField';
 import { useAuth } from '../context/AuthContext';
+import { useBookingQueue } from '../context/BookingQueueContext';
 import { useSearch } from '../context/SearchContext';
 import type { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme';
@@ -53,6 +54,7 @@ function Row({ label, value }: { label: string; value: string }) {
 export function ActualBookingScreen({ navigation, route }: Props) {
   const { car } = route.params;
   const { user, bookAsGuest } = useAuth();
+  const { book } = useBookingQueue();
   const { period, sameLocation, dropoff } = useSearch();
 
   const [fullName, setFullName] = useState(user?.name ?? '');
@@ -85,21 +87,17 @@ export function ActualBookingScreen({ navigation, route }: Props) {
     if (!canBook) return;
     setError(null);
     setIsSubmitting(true);
+    let bookedBy: AuthUser;
     try {
-      if (!user) await bookAsGuest(fullName, email);
+      bookedBy = user ?? (await bookAsGuest(fullName, email));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not save your details.');
       setIsSubmitting(false);
       return;
     }
     try {
-      const booking = await api.bookings.create({
-        carId: car.id,
-        startDate,
-        endDate,
-        fullName,
-        phone,
-      });
+      // comes back as `pending` when there is no connection; see BookingQueueContext
+      const booking = await book(car, { startDate, endDate, fullName, phone }, bookedBy);
       navigation.replace('BookingConfirmation', { booking });
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : 'Booking failed.';

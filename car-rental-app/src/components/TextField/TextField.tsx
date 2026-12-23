@@ -21,7 +21,8 @@ export function TextField({ label, icon, onFocus, onBlur, ...inputProps }: Props
       <View style={styles.textWrap}>
         <Text style={styles.label}>{label}</Text>
         <TextInput
-          placeholderTextColor={colors.iconMuted}
+          placeholderTextColor={colors.textSubtle}
+          accessibilityLabel={label}
           {...inputProps}
           style={styles.input}
           onFocus={(event) => {

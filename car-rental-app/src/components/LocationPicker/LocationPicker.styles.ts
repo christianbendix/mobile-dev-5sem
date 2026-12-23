@@ -5,7 +5,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing, typography } from '../../theme';
+import { colors, radius, spacing, typography, TOUCH_SIZE } from '../../theme';
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
@@ -19,8 +19,8 @@ export const styles = StyleSheet.create({
   },
   title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.5, color: colors.ink },
   closeButton: {
-    width: 40,
-    height: 40,
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: 'center',
@@ -32,13 +32,27 @@ export const styles = StyleSheet.create({
     gap: 10,
     marginHorizontal: spacing.xl,
     paddingHorizontal: spacing.lg,
-    height: 52,
+    minHeight: 52,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.border,
   },
-  input: { flex: 1, fontSize: 16, color: colors.ink, padding: 0 },
+  clearButton: {
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
+    marginRight: -spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: TOUCH_SIZE,
+    fontSize: 16,
+    color: colors.ink,
+    padding: 0,
+  },
   list: { paddingHorizontal: 14, paddingBottom: spacing.xxl },
   sectionTitle: {
     ...typography.section,
@@ -46,6 +60,7 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     marginHorizontal: spacing.xs,
   },
+  addressError: { marginTop: spacing.md, marginHorizontal: spacing.xs },
   footer: { paddingTop: spacing.lg, gap: spacing.sm, paddingHorizontal: spacing.xs },
   status: typography.body,
 });

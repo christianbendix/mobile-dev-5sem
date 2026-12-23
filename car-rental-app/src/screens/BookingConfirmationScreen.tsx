@@ -1,16 +1,18 @@
 /* ___ BookingConfirmationScreen ______________________
     "Did it go through?" answered at a glance: a big
-    check, the reference and the booking's details,
-    then the way to My Rentals.
+    check, or a clock while the booking waits for a
+    connection, then the reference, the details and
+    the way to My Rentals.
    ____________________________________________________*/
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { CheckCircle2 } from 'lucide-react-native';
+import { CheckCircle2, CircleAlert, Clock } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OnlineStatusHeader } from '../components/OnlineStatusHeader';
 import { PrimaryButton } from '../components/PrimaryButton/PrimaryButton';
+import { useBookingQueue } from '../context/BookingQueueContext';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, monoFont } from '../theme';
 import { formatDay } from '../utils/searchInput';
@@ -18,8 +20,28 @@ import { styles } from './ActualBookingScreen.styles';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingConfirmation'>;
 
+const STATES = {
+  done: {
+    icon: CheckCircle2,
+    title: 'You are all set!',
+    text: 'Your car is ready for you. Find the booking any time under My Rentals.',
+  },
+  pending: {
+    icon: Clock,
+    title: 'Saved, not booked yet',
+    text: 'There is no connection. We keep trying while the app is open, and tell you when the car is yours.',
+  },
+  failed: { icon: CircleAlert, title: 'Not booked', text: 'Please choose another car.' },
+};
+
 export function BookingConfirmationScreen({ navigation, route }: Props) {
   const { booking } = route.params;
+  const { queued } = useBookingQueue();
+
+  // A pending booking leaves the queue when the server confirms it
+  const waiting = queued.find((item) => item.booking.id === booking.id);
+  const status = waiting?.booking.status === 'failed' ? 'failed' : waiting ? 'pending' : 'done';
+  const { icon: Icon, title, text } = STATES[status];
 
   const rows: [string, string][] = [
     ['Car', booking.carName],
@@ -33,11 +55,9 @@ export function BookingConfirmationScreen({ navigation, route }: Props) {
       <OnlineStatusHeader />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.success}>
-          <CheckCircle2 size={72} color={colors.primary} />
-          <Text style={styles.title}>You are all set!</Text>
-          <Text style={styles.successText}>
-            Your car is ready for you. Find the booking any time under My Rentals.
-          </Text>
+          <Icon size={72} color={colors.primary} />
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.successText}>{waiting?.error ?? text}</Text>
         </View>
 
         <View style={styles.card}>

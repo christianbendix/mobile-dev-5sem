@@ -67,7 +67,37 @@ export function buildFilter(filters: CarFilters): string {
   return parts.join(' && ');
 }
 
+/** Bookings that touch the period. Both days count, because times are not stored. */
+export function overlapFilter(startDate: string, endDate: string): string {
+  return pb.filter('start_date <= {:end} && end_date >= {:start}', {
+    start: `${startDate} 00:00:00.000Z`,
+    end: `${endDate} 23:59:59.999Z`,
+  });
+}
+
+async function bookedListingIds(startDate: string, endDate: string): Promise<Set<string>> {
+  const bookings = await pb.collection(COLLECTIONS.bookings).getFullList<{ listing_id: string }>({
+    filter: overlapFilter(startDate, endDate),
+    fields: 'listing_id',
+    requestKey: 'cars-booked',
+  });
+  return new Set(bookings.map((booking) => booking.listing_id));
+}
+
 export const backendCars: CarsApi = {
+  async listAll() {
+    try {
+      const records = await pb.collection(COLLECTIONS.listings).getFullList<ListingRecord>({
+        expand: LISTING_EXPAND,
+        sort: 'daily_price',
+        requestKey: 'cars-all',
+      });
+      return records.map((record) => toCar(record, fileUrl));
+    } catch (cause) {
+      throw toApiError(cause, 'Could not load the cars.');
+    }
+  },
+
   async listHighlighted(limit = 3) {
     try {
       const result = await pb.collection(COLLECTIONS.listings).getList<ListingRecord>(1, limit, {
@@ -83,13 +113,19 @@ export const backendCars: CarsApi = {
 
   async search(filters) {
     try {
-      const records = await pb.collection(COLLECTIONS.listings).getFullList<ListingRecord>({
-        filter: buildFilter(filters),
-        expand: LISTING_EXPAND,
-        sort: 'daily_price',
-        requestKey: 'cars-search',
-      });
-      const cars = records.map((record) => toCar(record, fileUrl));
+      const { period } = filters;
+      const [records, booked] = await Promise.all([
+        pb.collection(COLLECTIONS.listings).getFullList<ListingRecord>({
+          filter: buildFilter(filters),
+          expand: LISTING_EXPAND,
+          sort: 'daily_price',
+          requestKey: 'cars-search',
+        }),
+        period ? bookedListingIds(period.startDate, period.endDate) : new Set<string>(),
+      ]);
+      const cars = records
+        .filter((record) => !booked.has(record.id))
+        .map((record) => toCar(record, fileUrl));
       return filters.near ? sortByDistance(cars, filters.near) : cars;
     } catch (cause) {
       throw toApiError(cause, 'Search failed.');

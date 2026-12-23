@@ -6,13 +6,13 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing } from '../../../../theme';
+import { colors, radius, spacing, TOUCH_SIZE } from '../../../../theme';
 
 export const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 
   chip: {
-    height: 40,
+    minHeight: TOUCH_SIZE,
     paddingLeft: spacing.lg,
     paddingRight: 14,
     borderRadius: radius.pill,
@@ -30,8 +30,7 @@ export const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
 
   allButton: {
-    width: 44,
-    height: 40,
+    width: TOUCH_SIZE,
     paddingLeft: 0,
     paddingRight: 0,
     justifyContent: 'center',
@@ -41,7 +40,7 @@ export const styles = StyleSheet.create({
     top: -4,
     right: -4,
     minWidth: 20,
-    height: 20,
+    minHeight: 20,
     paddingHorizontal: 4,
     borderRadius: 10,
     borderWidth: 2,
@@ -50,5 +49,5 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
+  badgeText: { fontSize: 12, fontWeight: '700', color: colors.onPrimary },
 });

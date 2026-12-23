@@ -6,9 +6,12 @@
 
 export const colors = {
   // Primary colors/Accent colors
-  primary: '#FF6B1A',
-  primaryPressed: '#DB5006',
-  primaryText: '#C2410C',
+  primary: '#FA6414',
+  primaryPressed: '#E85A0C',
+  // text and icons on top of primary; white is too faint there (3.04:1)
+  onPrimary: '#15171C',
+  // orange text, and marks that carry meaning (checks, focus borders)
+  primaryText: '#B93D0A',
   primarySoft: '#FFE3D1',
   primaryTint: '#FFF1E8',
 
@@ -16,7 +19,7 @@ export const colors = {
   ink: '#15171C',
   textBody: '#3A3D44',
   textMuted: '#5B5E66',
-  textSubtle: '#7A7D85',
+  textSubtle: '#6B6E76',
   iconMuted: '#9A9CA1',
 
   // Background colors

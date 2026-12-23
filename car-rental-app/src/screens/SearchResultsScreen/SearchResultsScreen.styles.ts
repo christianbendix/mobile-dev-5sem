@@ -6,7 +6,7 @@
 
 import { StyleSheet } from 'react-native';
 import { TAB_BAR_SPACE } from '../../navigation/TabBar/TabBar.styles';
-import { colors, radius, shadows, spacing, typography } from '../../theme';
+import { colors, radius, shadows, spacing, typography, TOUCH_SIZE } from '../../theme';
 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
@@ -19,8 +19,8 @@ export const styles = StyleSheet.create({
   },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   backButton: {
-    width: 46,
-    height: 46,
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: 'center',
@@ -30,10 +30,11 @@ export const styles = StyleSheet.create({
   summary: {
     flex: 1,
     minWidth: 0,
-    height: 46,
+    minHeight: TOUCH_SIZE,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     justifyContent: 'center',
+    paddingVertical: spacing.xs,
     paddingHorizontal: spacing.xl,
     ...shadows.subtle,
   },
@@ -44,10 +45,16 @@ export const styles = StyleSheet.create({
   list: { paddingHorizontal: spacing.lg, paddingTop: 2, paddingBottom: TAB_BAR_SPACE },
   separator: { height: spacing.md },
 
-  listHeader: { paddingHorizontal: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.md },
-  countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  count: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  sortButton: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  listHeader: { paddingHorizontal: spacing.xs, paddingBottom: spacing.md },
+  // the sort button is tall to tap; the negative margin keeps the text rows close
+  countRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: -spacing.sm,
+  },
+  count: { flexShrink: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
+  sortButton: { minHeight: TOUCH_SIZE, flexDirection: 'row', alignItems: 'center', gap: 6 },
   sortText: { fontSize: 15, color: colors.textMuted },
   note: { ...typography.caption, marginTop: spacing.xs },
   error: { ...typography.caption, color: colors.primaryText, fontWeight: '600', marginTop: 6 },
@@ -63,7 +70,7 @@ export const styles = StyleSheet.create({
   },
   emptyTitle: { fontSize: 17, fontWeight: '600', color: colors.ink },
   clearButton: {
-    height: 40,
+    minHeight: TOUCH_SIZE,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     backgroundColor: colors.primaryTint,

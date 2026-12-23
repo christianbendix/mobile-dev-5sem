@@ -6,7 +6,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, radius, shadows, spacing, typography } from '../theme';
+import { colors, radius, shadows, spacing, typography, TOUCH_SIZE } from '../theme';
 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
@@ -15,9 +15,9 @@ export const styles = StyleSheet.create({
 
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

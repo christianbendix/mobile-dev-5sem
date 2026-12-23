@@ -1,7 +1,7 @@
 /* ___ PreviewBookingScreen ___________________________
     Full-screen details for one listing: the car, its
     specs, the provider and where it is picked up, and
-    the price bar with "Book". The `car` param is what
+    the price bar with the total and "Book". The `car` param is what
     the list already had, so it renders straight away;
     the rest (specs, provider info, address) is fetched
     through api.cars.getById.
@@ -23,9 +23,10 @@ import { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { api, type Car, type CarDetails } from '../../api';
+import { api, estimateTotal, rentalDays, type Car, type CarDetails } from '../../api';
 import { OnlineStatusHeader } from '../../components/OnlineStatusHeader';
 import { VendorLogo } from '../../components/VendorLogo/VendorLogo';
+import { useSearch } from '../../context/SearchContext';
 import type { RootStackParamList } from '../../navigation/types';
 import { colors } from '../../theme';
 import { directionsUrl } from '../../utils/rentals';
@@ -60,6 +61,9 @@ function specsFor(car: Car & Partial<CarDetails>): Spec[] {
 export function PreviewBookingScreen({ navigation, route }: Props) {
   const { car } = route.params;
   const insets = useSafeAreaInsets();
+  const { pickupDate, returnDate } = useSearch().period;
+  const days = rentalDays(pickupDate, returnDate);
+  const total = estimateTotal(car, pickupDate, returnDate);
 
   const [details, setDetails] = useState<CarDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -135,7 +139,7 @@ export function PreviewBookingScreen({ navigation, route }: Props) {
                 <View key={label} style={styles.spec}>
                   <Icon size={18} color={colors.primary} />
                   <View>
-                    <Text style={styles.specValue} numberOfLines={1}>
+                    <Text style={styles.specValue} numberOfLines={2}>
                       {value}
                     </Text>
                     <Text style={styles.specLabel}>{label}</Text>
@@ -155,7 +159,7 @@ export function PreviewBookingScreen({ navigation, route }: Props) {
               />
               <View style={styles.providerText}>
                 <View style={styles.providerNameRow}>
-                  <Text style={styles.providerName} numberOfLines={1}>
+                  <Text style={styles.providerName} numberOfLines={2}>
                     {provider?.name ?? car.vendorName}
                   </Text>
                   {provider?.rating !== undefined ? (
@@ -177,10 +181,10 @@ export function PreviewBookingScreen({ navigation, route }: Props) {
           <Text style={styles.sectionTitle}>Pick-up &amp; return</Text>
           <View style={styles.pickup}>
             <View style={styles.pickupIcon}>
-              <MapPin size={20} color={colors.surface} />
+              <MapPin size={20} color={colors.onPrimary} />
             </View>
             <View style={styles.pickupText}>
-              <Text style={styles.pickupName} numberOfLines={1}>
+              <Text style={styles.pickupName} numberOfLines={2}>
                 {car.location}
               </Text>
               {details?.address ? (
@@ -203,9 +207,15 @@ export function PreviewBookingScreen({ navigation, route }: Props) {
       </ScrollView>
 
       <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
-        <View style={styles.priceWrap} accessibilityLabel={`${car.pricePerDay} kr per day`}>
-          <Text style={styles.price}>{car.pricePerDay} kr</Text>
-          <Text style={styles.perDay}>per day</Text>
+        <View
+          accessible
+          style={styles.priceWrap}
+          accessibilityLabel={`${total} kr in total, ${car.pricePerDay} kr per day`}
+        >
+          <Text style={styles.price}>{total} kr</Text>
+          <Text style={styles.perDay}>
+            {days} {days === 1 ? 'day' : 'days'} × {car.pricePerDay} kr
+          </Text>
         </View>
         <Pressable
           onPress={() => navigation.navigate('ActualBooking', { car })}

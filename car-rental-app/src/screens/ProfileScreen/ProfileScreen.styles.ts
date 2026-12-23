@@ -87,7 +87,7 @@ export const styles = StyleSheet.create({
 
   logout: {
     marginTop: spacing.lg,
-    height: 52,
+    minHeight: 52,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

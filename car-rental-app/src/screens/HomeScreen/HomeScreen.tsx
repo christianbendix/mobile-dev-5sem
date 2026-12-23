@@ -38,7 +38,7 @@ export function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <View>
+          <View style={styles.headerText}>
             <Text style={styles.greeting}>{firstName ? `Hi ${firstName}` : 'Hi there'}</Text>
             <Text style={styles.title}>Where are you{'\n'}driving next?</Text>
           </View>
@@ -68,6 +68,7 @@ export function HomeScreen() {
             <Pressable
               onPress={() => navigation.navigate('Login', { signUp: true })}
               accessibilityRole="button"
+              style={styles.promiseAction}
             >
               <Text style={styles.promiseLink}>
                 Booking often? Save your details with a free account →

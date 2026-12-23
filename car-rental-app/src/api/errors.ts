@@ -1,5 +1,9 @@
 export type ApiErrorKind =
-  'offline' | 'unauthorized' | 'forbidden' | 'not-found' | 'invalid' | 'unknown';
+  'offline' | 'unauthorized' | 'forbidden' | 'not-found' | 'invalid' | 'conflict' | 'unknown';
+
+/** Shown when someone else has the car in the chosen period. */
+export const CAR_TAKEN =
+  'This car has just been booked for those dates. Please choose another car.';
 
 /**
  * The single error type the API layer throws. Screens catch this and show

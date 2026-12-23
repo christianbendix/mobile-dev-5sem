@@ -49,8 +49,11 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               focused ? styles.tabActive : pressed && styles.tabPressed,
             ]}
           >
-            <Icon size={20} color={focused ? colors.surface : colors.textMuted} />
-            <Text style={[styles.label, focused && styles.labelActive]}>{label}</Text>
+            <Icon size={20} color={focused ? colors.onPrimary : colors.textMuted} />
+            {/* three tabs share the width, so the labels only grow a little */}
+            <Text style={[styles.label, focused && styles.labelActive]} maxFontSizeMultiplier={1.3}>
+              {label}
+            </Text>
           </Pressable>
         );
       })}

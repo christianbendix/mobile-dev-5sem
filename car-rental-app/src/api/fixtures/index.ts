@@ -5,54 +5,42 @@
  *
  * Bookings created here live for the session only.
  */
-import type { Booking, BookingsApi, Car, CarFilters, CarsApi, LocationsApi } from '../contract';
-import { ApiError } from '../errors';
+import type { Booking, BookingsApi, Car, CarsApi, LocationsApi } from '../contract';
+import { ApiError, CAR_TAKEN } from '../errors';
 import { filterOptionsFor } from '../filterOptions';
-import { distanceKm, sortByDistance } from '../geo';
+import { sortByDistance } from '../geo';
+import { matchesFilters } from '../matchesFilters';
 import { rentalDays } from '../pricing';
 import { FIXTURE_CARS, FIXTURE_LOCATIONS } from './data';
-
-function matches(car: Car, filters: CarFilters): boolean {
-  const query = filters.query?.trim().toLowerCase();
-  if (query) {
-    const haystack = `${car.name} ${car.vendorName} ${car.type}`.toLowerCase();
-    if (!haystack.includes(query)) return false;
-  }
-  const inList = (list: string[] | undefined, value: string) =>
-    !list?.length || list.includes(value);
-  if (!inList(filters.brands, car.make)) return false;
-  if (!inList(filters.vendors, car.vendorName)) return false;
-  if (!inList(filters.carTypes, car.type)) return false;
-  if (filters.transmission && car.transmission !== filters.transmission) return false;
-  if (filters.minPricePerDay !== undefined && car.pricePerDay < filters.minPricePerDay) {
-    return false;
-  }
-  if (filters.maxPricePerDay !== undefined && car.pricePerDay > filters.maxPricePerDay) {
-    return false;
-  }
-  if (filters.driverAge !== undefined && (car.minDriverAge ?? 0) > filters.driverAge) {
-    return false;
-  }
-  if (filters.near && filters.radiusKm !== undefined) {
-    if (!car.coordinates) return false;
-    if (distanceKm(car.coordinates, filters.near) >= filters.radiusKm) return false;
-  }
-
-  return true;
-}
 
 /** mirrors the backend's `sort: 'daily_price'`, so ordering is consistent */
 function byPrice(cars: Car[]): Car[] {
   return [...cars].sort((a, b) => a.pricePerDay - b.pricePerDay);
 }
 
+/** Both days count, as in the backend: times are not stored, so a same-day handover could clash. */
+function isBooked(carId: string, startDate: string, endDate: string): boolean {
+  return created.some((b) => b.carId === carId && b.startDate <= endDate && b.endDate >= startDate);
+}
+
 export const fixtureCars: CarsApi = {
+  async listAll() {
+    return byPrice(FIXTURE_CARS);
+  },
+
   async listHighlighted(limit = 3) {
     return byPrice(FIXTURE_CARS).slice(0, limit);
   },
 
   async search(filters) {
-    const cars = byPrice(FIXTURE_CARS.filter((car) => matches(car, filters)));
+    const { period } = filters;
+    const cars = byPrice(
+      FIXTURE_CARS.filter(
+        (car) =>
+          matchesFilters(car, filters) &&
+          !(period && isBooked(car.id, period.startDate, period.endDate)),
+      ),
+    );
     return filters.near ? sortByDistance(cars, filters.near) : cars;
   },
 
@@ -78,6 +66,11 @@ export const fixtureLocations: LocationsApi = {
 
 const created: Booking[] = [];
 
+/** For tests: every car is free again. */
+export function resetFixtureBookings() {
+  created.length = 0;
+}
+
 export const fixtureBookings: BookingsApi = {
   async listForUser() {
     return [...created];
@@ -88,9 +81,12 @@ export const fixtureBookings: BookingsApi = {
     if (!car) {
       throw new ApiError('not-found', 'That car no longer exists.', 404);
     }
+    if (isBooked(car.id, input.startDate, input.endDate)) {
+      throw new ApiError('conflict', CAR_TAKEN, 409);
+    }
 
     const booking: Booking = {
-      id: `fixture-booking-${created.length + 1}`,
+      id: input.id ?? `fixture-booking-${created.length + 1}`,
       carId: car.id,
       carName: car.name,
       vendorName: car.vendorName,
@@ -103,4 +99,6 @@ export const fixtureBookings: BookingsApi = {
     created.push(booking);
     return booking;
   },
+
+  async forget() {},
 };

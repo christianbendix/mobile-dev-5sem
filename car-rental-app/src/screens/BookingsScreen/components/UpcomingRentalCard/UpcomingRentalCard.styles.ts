@@ -6,7 +6,7 @@
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
-import { colors, monoFont, radius, spacing } from '../../../../theme';
+import { colors, monoFont, radius, spacing, TOUCH_SIZE } from '../../../../theme';
 
 export const styles = StyleSheet.create({
   card: {
@@ -19,13 +19,13 @@ export const styles = StyleSheet.create({
   topText: { flex: 1, minWidth: 0 },
   status: {
     alignSelf: 'flex-start',
-    height: 24,
+    minHeight: 24,
     paddingHorizontal: 9,
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
     justifyContent: 'center',
   },
-  statusText: { fontSize: 12, fontWeight: '600', color: colors.surface },
+  statusText: { fontSize: 12, fontWeight: '600', color: colors.onPrimary },
   name: {
     fontSize: 21,
     fontWeight: '600',
@@ -60,7 +60,7 @@ export const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm },
   primaryAction: {
     flex: 1,
-    height: 46,
+    minHeight: TOUCH_SIZE,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     flexDirection: 'row',
@@ -71,7 +71,7 @@ export const styles = StyleSheet.create({
   primaryActionText: { fontSize: 16, fontWeight: '600', color: colors.ink },
   secondaryAction: {
     flex: 1,
-    height: 46,
+    minHeight: TOUCH_SIZE,
     borderRadius: radius.pill,
     borderWidth: 1.5,
     borderColor: colors.textBody,

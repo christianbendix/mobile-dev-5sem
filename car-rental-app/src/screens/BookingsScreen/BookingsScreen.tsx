@@ -15,6 +15,8 @@ import type { Car } from '../../api';
 import { LoginRequired } from '../../components/LoginRequired';
 import { OnlineStatusHeader } from '../../components/OnlineStatusHeader';
 import { useAuth } from '../../context/AuthContext';
+import { useBookingQueue } from '../../context/BookingQueueContext';
+import { useIsOnline } from '../../context/NetworkContext';
 import { useUserBookings } from '../../hooks/useUserBookings';
 import type { RootStackParamList } from '../../navigation/types';
 import { splitRentals, todayIso } from '../../utils/rentals';
@@ -26,6 +28,8 @@ export function BookingsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { user } = useAuth();
   const { bookings, error, isLoading } = useUserBookings(user);
+  const { queued, retry, remove } = useBookingQueue();
+  const isOnline = useIsOnline();
 
   if (!user)
     return (
@@ -46,7 +50,13 @@ export function BookingsScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>My Rentals</Text>
 
-        {error ? <Text style={[styles.message, styles.error]}>{error}</Text> : null}
+        {!isOnline && bookings.length ? (
+          <Text style={styles.message}>
+            You are offline. These are the rentals saved on this phone.
+          </Text>
+        ) : error ? (
+          <Text style={[styles.message, styles.error]}>{error}</Text>
+        ) : null}
         {isLoading && !bookings.length ? (
           <Text style={styles.message}>Loading your rentals…</Text>
         ) : (
@@ -60,6 +70,9 @@ export function BookingsScreen() {
                     booking={booking}
                     today={today}
                     onViewCar={openCar}
+                    error={queued.find((item) => item.booking.id === booking.id)?.error}
+                    onRetry={() => void retry(booking.id)}
+                    onRemove={() => void remove(booking.id)}
                   />
                 ))}
               </View>

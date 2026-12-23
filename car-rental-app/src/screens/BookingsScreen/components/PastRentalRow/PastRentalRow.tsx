@@ -18,17 +18,21 @@ export function PastRentalRow({ booking, last, onBookAgain }: Props) {
   return (
     <View style={[styles.row, !last && styles.divider]}>
       <View style={styles.text}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={2}>
           {booking.carName}
         </Text>
-        <Text style={styles.meta} numberOfLines={1}>
+        <Text style={styles.meta} numberOfLines={2}>
           {formatDateRange(booking.startDate, booking.endDate, true)} · {booking.vendorName}
         </Text>
       </View>
       <View style={styles.right}>
         <Text style={styles.total}>{booking.totalPrice} kr</Text>
         {car ? (
-          <Pressable onPress={() => onBookAgain(car)} accessibilityRole="button" hitSlop={8}>
+          <Pressable
+            onPress={() => onBookAgain(car)}
+            accessibilityRole="button"
+            style={styles.againButton}
+          >
             <Text style={styles.again}>Book again</Text>
           </Pressable>
         ) : null}

@@ -113,7 +113,7 @@ export function SearchCard({ onSearch }: Props) {
           if (!form.pickup) setMissingPickup(true);
           else onSearch();
         }}
-        icon={<Search size={19} color={colors.surface} strokeWidth={2.2} />}
+        icon={<Search size={19} color={colors.onPrimary} strokeWidth={2.2} />}
       />
 
       <LocationPicker

@@ -31,6 +31,8 @@ export function formatDateRange(start: string, end: string, withYear = false): s
 
 /** The pill on an upcoming rental: "Active now" or "Confirmed · in 3 days". */
 export function rentalStatusLabel(booking: Booking, today: string): string {
+  if (booking.status === 'pending') return 'Pending';
+  if (booking.status === 'failed') return 'Not booked';
   const days = daysBetween(today, booking.startDate);
   if (days <= 0) return 'Active now';
   if (days === 1) return 'Confirmed · starts tomorrow';
@@ -40,7 +42,7 @@ export function rentalStatusLabel(booking: Booking, today: string): string {
 /** Upcoming soonest first, past most recent first. */
 export function splitRentals(bookings: Booking[]): { upcoming: Booking[]; past: Booking[] } {
   const upcoming = bookings
-    .filter((b) => b.status === 'active')
+    .filter((b) => b.status !== 'completed')
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const past = bookings
     .filter((b) => b.status === 'completed')
