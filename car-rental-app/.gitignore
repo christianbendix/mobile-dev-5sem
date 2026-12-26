@@ -42,3 +42,6 @@ yarn-error.*
 
 # Jest
 coverage/
+
+# local credentials notes
+.login-info.save
